@@ -1,0 +1,9 @@
+<resources>
+    <style name="AppTheme" parent="android:Theme.NoTitleBar">
+        <item name="android:windowBackground">#08060d</item>
+        <item name="android:windowSplashScreenBackground">#08060d</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_inset</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#08060d</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/branding_image</item>
+    </style>
+</resources>
