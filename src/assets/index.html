@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zyvo</title>
+<title>TokPin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --black: #06050a;
     --black-soft: #100e17;
-    --violet: #8b3ff0;
-    --blue: #4f5ef2;
-    --cyan: #22d3ee;
+    --violet: #00e5ff;
+    --blue: #9b7be0;
+    --cyan: #ff1f6b;
     --white: #f5f4f7;
     --muted: #928fa0;
     --line: rgba(245,244,247,0.10);
@@ -26,7 +26,7 @@
   body{
     min-height:100vh;
     background:
-      radial-gradient(60% 40% at 50% 0%, rgba(139,63,240,0.30), transparent 65%),
+      radial-gradient(60% 40% at 50% 0%, rgba(0,229,255,0.30), transparent 65%),
       linear-gradient(190deg, #08060d 0%, #0d0a16 45%, #120a1f 100%);
     color:var(--white);
     font-family:'Inter', sans-serif;
@@ -49,7 +49,7 @@
     top:-160px; left:50%;
     transform:translateX(-50%);
     width:520px; height:520px;
-    background:radial-gradient(circle, rgba(79,94,242,0.35), transparent 70%);
+    background:radial-gradient(circle, rgba(155,123,224,0.35), transparent 70%);
     filter:blur(10px);
     pointer-events:none;
     z-index:0;
@@ -74,7 +74,7 @@
     position:fixed; inset:0; z-index:10;
     display:flex; align-items:center; justify-content:center;
     background:
-      radial-gradient(60% 40% at 50% 45%, rgba(139,63,240,0.32), transparent 65%),
+      radial-gradient(60% 40% at 50% 45%, rgba(0,229,255,0.32), transparent 65%),
       linear-gradient(190deg, #08060d 0%, #0d0a16 45%, #120a1f 100%);
     transition:opacity .5s ease, visibility .5s ease;
   }
@@ -88,9 +88,9 @@
     animation: splash-pop .9s cubic-bezier(.2,1,.3,1) forwards;
   }
   @keyframes splash-pop{
-    0%{ opacity:0; transform:scale(0.7); filter:blur(6px); box-shadow:0 0 0 rgba(139,63,240,0); }
-    55%{ opacity:1; transform:scale(1.04); filter:blur(0); box-shadow:0 0 40px rgba(79,94,242,0.5); }
-    100%{ opacity:1; transform:scale(1); filter:blur(0); box-shadow:0 10px 28px -8px rgba(79,94,242,0.6); }
+    0%{ opacity:0; transform:scale(0.7); filter:blur(6px); box-shadow:0 0 0 rgba(0,229,255,0); }
+    55%{ opacity:1; transform:scale(1.04); filter:blur(0); box-shadow:0 0 40px rgba(155,123,224,0.5); }
+    100%{ opacity:1; transform:scale(1); filter:blur(0); box-shadow:0 10px 28px -8px rgba(155,123,224,0.6); }
   }
   @media (prefers-reduced-motion: reduce){
     #splash img{ animation:none; opacity:1; transform:none; filter:none; }
@@ -103,7 +103,7 @@
   .logo img{
     width:88px; height:88px;
     border-radius:22px;
-    box-shadow:0 10px 26px -8px rgba(79,94,242,0.65);
+    box-shadow:0 10px 26px -8px rgba(155,123,224,0.65);
   }
   .logo .word{
     font-family:'Baloo 2', 'Inter', sans-serif;
@@ -143,7 +143,7 @@
     border:1px solid var(--line);
     border-radius:18px;
     padding:8px;
-    box-shadow:0 30px 60px -25px rgba(0,0,0,0.8), 0 0 0 1px rgba(79,94,242,0.06);
+    box-shadow:0 30px 60px -25px rgba(0,0,0,0.8), 0 0 0 1px rgba(155,123,224,0.06);
     display:flex; flex-direction:column; gap:8px;
   }
   .card input{
@@ -193,8 +193,8 @@
     font-size:13.5px;
     line-height:1.5;
     display:none;
-    background:rgba(79,94,242,0.10);
-    border:1px solid rgba(79,94,242,0.25);
+    background:rgba(155,123,224,0.10);
+    border:1px solid rgba(155,123,224,0.25);
     color:#cfd0f7;
   }
   .status.show{ display:block; }
@@ -207,7 +207,7 @@
     border:1px solid var(--line);
     border-radius:20px;
     padding:8px;
-    box-shadow:0 30px 60px -25px rgba(0,0,0,0.8), 0 0 0 1px rgba(79,94,242,0.06);
+    box-shadow:0 30px 60px -25px rgba(0,0,0,0.8), 0 0 0 1px rgba(155,123,224,0.06);
     display:none;
   }
   .result.show{ display:block; animation: rise .35s ease both; }
@@ -233,7 +233,7 @@
     background:linear-gradient(135deg, var(--violet) 0%, var(--blue) 55%, var(--cyan) 100%);
     color:#fff;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 12px 30px -8px rgba(79,94,242,0.8);
+    box-shadow:0 12px 30px -8px rgba(155,123,224,0.8);
     transition:opacity .2s ease, transform .2s ease;
   }
   .play-big svg{ width:28px; height:28px; margin-left:3px; }
@@ -275,7 +275,7 @@
   .seek-knob{
     position:absolute; top:50%; left:0%;
     width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%;
-    background:#fff; box-shadow:0 0 0 3px rgba(79,94,242,0.35);
+    background:#fff; box-shadow:0 0 0 3px rgba(155,123,224,0.35);
   }
   .player-msg{
     position:absolute; inset:0;
@@ -333,7 +333,7 @@
   #historyScreen{
     position:fixed; inset:0; z-index:20;
     background:
-      radial-gradient(60% 30% at 50% 0%, rgba(139,63,240,0.22), transparent 65%),
+      radial-gradient(60% 30% at 50% 0%, rgba(0,229,255,0.22), transparent 65%),
       linear-gradient(190deg, #08060d 0%, #0d0a16 45%, #120a1f 100%);
     transform:translateY(100%);
     transition:transform .32s cubic-bezier(.2,.9,.3,1);
@@ -374,12 +374,12 @@
     border-radius:18px;
     transition:transform .12s ease, background .12s ease;
   }
-  .history-item:active{ transform:scale(0.985); background:rgba(139,63,240,0.10); }
+  .history-item:active{ transform:scale(0.985); background:rgba(0,229,255,0.10); }
   .history-item.unavailable{ opacity:0.55; }
   .history-thumb-wrap{
     position:relative; width:64px; height:84px; flex-shrink:0;
     border-radius:12px; overflow:hidden;
-    background:linear-gradient(135deg, rgba(139,63,240,0.28), rgba(34,211,238,0.14));
+    background:linear-gradient(135deg, rgba(0,229,255,0.28), rgba(255,31,107,0.14));
     display:flex; align-items:center; justify-content:center;
     color:var(--cyan);
   }
@@ -402,7 +402,7 @@
     align-self:flex-start; font-size:11px; font-weight:600;
     padding:3px 9px; border-radius:999px;
   }
-  .history-chip.ok{ background:rgba(34,211,238,0.12); color:var(--cyan); }
+  .history-chip.ok{ background:rgba(255,31,107,0.12); color:var(--cyan); }
   .history-chip.gone{ background:rgba(255,143,163,0.12); color:#ff8fa3; }
   .history-arrow{ color:var(--muted); flex-shrink:0; display:flex; }
   .history-empty{
@@ -446,12 +446,50 @@
   @media (min-width: 560px){
     body{ justify-content: center; }
   }
+
+/* ===== layout v2 ===== */
+.glow{animation:kvDrift 10s ease-in-out infinite alternate}
+@keyframes kvDrift{to{transform:translate(5%,6%) scale(1.1)}}
+@keyframes kvRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes kvPulse{50%{filter:drop-shadow(0 0 14px rgba(0,229,255,.6))}}
+@keyframes kvShine{60%,100%{transform:translateX(100%)}}
+.logo,.page h1,.page .sub,.kvchips,.page .card,.page .trust{animation:kvRise .6s cubic-bezier(.2,.8,.2,1) both}
+.page h1{animation-delay:.08s}.page .sub{animation-delay:.16s}.kvchips{animation-delay:.24s}.page .card{animation-delay:.32s}.page .trust{animation-delay:.4s}
+.logo img{border-radius:12px;animation:kvPulse 3s ease-in-out infinite}
+.page h1{font-size:32px;line-height:1.1;letter-spacing:-.8px;font-weight:800}
+.page .sub{font-size:15px;line-height:1.5}
+.kvchips{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.kvchip{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;border:1px solid rgba(245,244,247,.10);background:#161325;color:#928fa0;font-size:13px;font-weight:600;transition:.3s}
+.kvchip i{width:8px;height:8px;border-radius:50%;background:#2b2644;transition:.3s}
+#chipPin.on{color:#f5f4f7;border-color:#e60023;background:rgba(230,0,35,.12)}
+#chipPin.on i{background:#e60023;box-shadow:0 0 10px #e60023}
+#chipTok.on{color:#f5f4f7;border-color:#00e5ff;background:rgba(0,229,255,.1)}
+#chipTok.on i{background:linear-gradient(135deg,#00e5ff,#ff1f6b);box-shadow:0 0 10px #00e5ff}
+.input-wrap{position:relative;min-height:58px;border-radius:18px;transition:border-color .3s,box-shadow .3s}
+.input-wrap:focus-within{border-color:#a78bfa;box-shadow:0 0 0 4px rgba(167,139,250,.15)}
+.input-wrap input{padding-right:96px}
+.kv-paste{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:40px;padding:0 14px;border:0;border-radius:12px;background:#1d1932;color:#f5f4f7;font:600 13px 'Inter',sans-serif;display:flex;align-items:center;gap:6px}
+.kv-paste svg{color:#00e5ff}
+.input-wrap.has-text .kv-paste{display:none}
+.go-btn{position:relative;overflow:hidden;min-height:58px;border-radius:18px;font-weight:700;font-size:17px;box-shadow:0 10px 30px -8px rgba(255,31,107,.55);transition:transform .15s}
+.go-btn:active{transform:scale(.97)}
+.go-btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-100%);animation:kvShine 3.2s ease-in-out infinite}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.trust-item{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 10px;border-radius:16px;background:#161325;border:1px solid #2b2644;font-size:13px;line-height:1.2;text-align:left;color:#f5f4f7}
+.trust-item b{font-weight:700}
+.trust-item small{color:#928fa0;font-size:12px;font-weight:500}
+.trust-item svg{width:34px;height:34px;padding:8px;border-radius:11px;background:rgba(255,31,107,.14);color:#ff1f6b;transition:transform .25s}
+.trust-item:nth-child(2) svg{background:rgba(0,229,255,.12);color:#00e5ff}
+.trust-item:nth-child(3) svg{background:rgba(167,139,250,.15);color:#a78bfa}
+.trust-item:active svg{transform:scale(1.2) rotate(-8deg)}
+.history-fab{top:calc(env(safe-area-inset-top,0px) + 14px);right:18px;bottom:auto;left:auto;z-index:5}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
 
 <div id="splash">
-  <img src="zyvo-icon.png" alt="Zyvo">
+  <img src="tokpin-icon.png" alt="TokPin">
 </div>
 
 <div class="glow"></div>
@@ -459,16 +497,19 @@
 <div class="page">
 
   <div class="logo">
-    <img src="zyvo-icon.png" alt="Zyvo">
-    <span class="word">Zyvo</span>
+    <img src="tokpin-icon.png" alt="TokPin">
+    <span class="word">TokPin</span>
   </div>
 
-  <h1>Baixe vídeos do <span>Pinterest e TikTok</span></h1>
-  <p class="sub">Cole o link, a gente descobre a plataforma e busca o vídeo pra você.</p>
+  <h1>Cole o link.<br><span>Baixe o vídeo.</span></h1>
+  <p class="sub">Pinterest e TikTok em um só lugar, direto na sua galeria.</p>
+
+  <div class="kvchips"><span class="kvchip" id="chipPin"><i></i>Pinterest</span><span class="kvchip" id="chipTok"><i></i>TikTok</span></div>
 
   <div class="card">
     <div class="input-wrap" id="inputWrap">
-      <input id="linkInput" type="text" inputmode="url" placeholder="Cole o link do Pinterest ou TikTok" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="linkInput" type="text" inputmode="url" placeholder="Cole o link aqui" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="kv-paste" id="pasteBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Colar</button>
       <button class="input-clear" id="inputClear" aria-label="Limpar">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -513,16 +554,16 @@
 
   <div class="trust">
     <div class="trust-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/></svg>
-      Sem login
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+      <b>Sem login</b><small>Cole e baixe</small>
     </div>
     <div class="trust-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12"/><path d="M6 12l6 6 6-6"/><path d="M5 20h14"/></svg>
-      Sem marca d'água
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <b>Sem marca d’água</b><small>Qualidade original</small>
     </div>
     <div class="trust-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      Rápido
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+      <b>Rápido</b><small>Em segundos</small>
     </div>
   </div>
 
@@ -689,7 +730,7 @@
 
     const d = json.data;
     const abs = u => (u && u.charAt(0) === '/') ? 'https://www.tikwm.com' + u : u;
-    const media = abs(d.hdplay || d.play);
+    const media = abs(d.play || d.hdplay);
     if(!media) throw new Error('backend_error');
     const title = d.title || 'vídeo do TikTok';
 
@@ -986,6 +1027,17 @@
     closeSheet();
     renderHistory();
   });
+</script>
+<script>
+(function(){
+  var i=document.getElementById('linkInput'),p=document.getElementById('chipPin'),t=document.getElementById('chipTok'),b=document.getElementById('pasteBtn');
+  function u(){var v=i.value;p.classList.toggle('on',/pin\.it|pinterest\./i.test(v));t.classList.toggle('on',/tiktok\.com/i.test(v));}
+  i.addEventListener('input',u);setInterval(u,400);
+  b.addEventListener('click',function(){
+    var done=function(x){if(x&&x.trim()){i.value=x.trim();i.dispatchEvent(new Event('input',{bubbles:true}));}i.focus();};
+    try{navigator.clipboard.readText().then(done).catch(function(){i.focus();});}catch(e){i.focus();}
+  });
+})();
 </script>
 </body>
 </html>

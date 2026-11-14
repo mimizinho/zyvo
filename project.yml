@@ -1,4 +1,4 @@
-name: zyvo
+name: tokpin
 build-path: .build
 libs-path: .libs
 cache-path: .cache
