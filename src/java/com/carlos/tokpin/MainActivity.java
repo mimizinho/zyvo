@@ -36,6 +36,7 @@ import java.nio.ByteBuffer;
 public class MainActivity extends Activity {
 
     private WebView webView;
+    private TokPinScreen screen;
 
     private final BroadcastReceiver dlDone = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -53,17 +54,20 @@ public class MainActivity extends Activity {
         MediaMuxer mx = null;
         ParcelFileDescriptor pfd = null;
         try {
-            String path = null, mime = null;
+            String path = null, mime = null, src = null;
             Cursor c = dm.query(new DownloadManager.Query().setFilterById(id));
             if (c != null) {
                 if (c.moveToFirst() && c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL) {
                     String u = c.getString(c.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI));
                     if (u != null) path = Uri.parse(u).getPath();
                     mime = c.getString(c.getColumnIndex(DownloadManager.COLUMN_MEDIA_TYPE));
+                    src = c.getString(c.getColumnIndex(DownloadManager.COLUMN_URI));
                 }
                 c.close();
             }
-            if (path == null || mime == null || !mime.startsWith("video/")) return;
+            boolean hls = src != null && src.contains(".cmfv");
+            if (path == null || (!hls && (mime == null || !mime.startsWith("video/")))) return;
+            if (hls) { mergeHls(id, path, src); return; }
 
             pfd = dm.openDownloadedFile(id);
             ex.setDataSource(pfd.getFileDescriptor());
@@ -99,7 +103,7 @@ public class MainActivity extends Activity {
             if (tmp.length() < 1000) return;
 
             FileInputStream in = new FileInputStream(tmp);
-            FileOutputStream out = new FileOutputStream(new File(path), false);
+            java.io.OutputStream out = getContentResolver().openOutputStream(dm.getUriForDownloadedFile(id), "wt");
             byte[] b = new byte[65536]; int k;
             while ((k = in.read(b)) > 0) out.write(b, 0, k);
             in.close(); out.close();
@@ -116,6 +120,96 @@ public class MainActivity extends Activity {
             tmp.delete();
         }
     }
+        private void fetchTo(String u, File f) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+        h.setConnectTimeout(15000); h.setReadTimeout(30000);
+        h.setRequestProperty("User-Agent", "Mozilla/5.0");
+        if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
+        java.io.InputStream is = h.getInputStream();
+        FileOutputStream fo = new FileOutputStream(f);
+        byte[] b = new byte[65536]; int k;
+        while ((k = is.read(b)) > 0) fo.write(b, 0, k);
+        fo.close(); is.close(); h.disconnect();
+    }
+
+    private void putBack(long id, File f) throws Exception {
+        DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        FileInputStream in = new FileInputStream(f);
+        java.io.OutputStream out = getContentResolver().openOutputStream(dm.getUriForDownloadedFile(id), "wt");
+        byte[] b = new byte[65536]; int k;
+        while ((k = in.read(b)) > 0) out.write(b, 0, k);
+        in.close(); out.close();
+    }
+
+    private void mergeHls(long id, String path, String src) {
+        DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        File aud = new File(getCacheDir(), "a_" + id + ".cmfa");
+        File tmp = new File(getCacheDir(), "hd_" + id + ".mp4");
+        MediaExtractor ev = new MediaExtractor(), ea = new MediaExtractor();
+        MediaMuxer mx = null;
+        ParcelFileDescriptor pfd = null;
+        try {
+            fetchTo(src.replaceAll("_\\d+w\\.cmfv.*$", "_audio.cmfa"), aud);
+            pfd = dm.openDownloadedFile(id);
+            ev.setDataSource(pfd.getFileDescriptor());
+            ea.setDataSource(aud.getAbsolutePath());
+            int vt = -1, at = -1;
+            for (int t = 0; t < ev.getTrackCount(); t++) {
+                String m = ev.getTrackFormat(t).getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { vt = t; break; }
+            }
+            for (int t = 0; t < ea.getTrackCount(); t++) {
+                String m = ea.getTrackFormat(t).getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("audio/")) { at = t; break; }
+            }
+            if (vt < 0 || at < 0) throw new Exception("faixas nao encontradas");
+            mx = new MediaMuxer(tmp.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            int vi = mx.addTrack(ev.getTrackFormat(vt));
+            int ai = mx.addTrack(ea.getTrackFormat(at));
+            ev.selectTrack(vt); ea.selectTrack(at);
+            mx.start();
+            ByteBuffer buf = ByteBuffer.allocate(2 * 1024 * 1024);
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            while (true) {
+                long tv = ev.getSampleTime(), ta = ea.getSampleTime();
+                if (tv < 0 && ta < 0) break;
+                MediaExtractor e = (ta < 0 || (tv >= 0 && tv <= ta)) ? ev : ea;
+                int ti = (e == ev) ? vi : ai;
+                buf.clear();
+                int sz = e.readSampleData(buf, 0);
+                if (sz < 0) break;
+                bi.set(0, sz, e.getSampleTime(),
+                    (e.getSampleFlags() & MediaExtractor.SAMPLE_FLAG_SYNC) != 0 ? MediaCodec.BUFFER_FLAG_KEY_FRAME : 0);
+                mx.writeSampleData(ti, buf, bi);
+                e.advance();
+            }
+            mx.stop(); mx.release(); mx = null;
+            if (tmp.length() < 1000) throw new Exception("arquivo vazio");
+            ev.release(); ea.release();
+            pfd.close(); pfd = null;
+            putBack(id, tmp);
+            android.media.MediaScannerConnection.scanFile(this, new String[]{path}, null, null);
+            runOnUiThread(new Runnable() { public void run() {
+                Toast.makeText(MainActivity.this, "Vídeo HD pronto", Toast.LENGTH_SHORT).show(); } });
+        } catch (final Exception e) {
+            try {
+                if (pfd != null) { pfd.close(); pfd = null; }
+                File fb = new File(getCacheDir(), "fb_" + id + ".mp4");
+                fetchTo(src.replace("/hls/", "/720p/").replaceAll("_\\d+w\\.cmfv.*$", ".mp4"), fb);
+                putBack(id, fb);
+                fb.delete();
+            } catch (Exception x) {}
+            runOnUiThread(new Runnable() { public void run() {
+                Toast.makeText(MainActivity.this, "HD falhou, salvo em qualidade baixa: " + e, Toast.LENGTH_LONG).show(); } });
+        } finally {
+            try { ev.release(); } catch (Exception x) {}
+            try { ea.release(); } catch (Exception x) {}
+            try { if (mx != null) mx.release(); } catch (Exception x) {}
+            try { if (pfd != null) pfd.close(); } catch (Exception x) {}
+            aud.delete(); tmp.delete();
+        }
+    }
+
     private BroadcastReceiver downloadCompleteReceiver;
 
     @Override
@@ -163,24 +257,8 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        setContentView(R.layout.activity_main);
-
-        webView = findViewById(R.id.webview);
-        webView.setVerticalScrollBarEnabled(false);
-        webView.setHorizontalScrollBarEnabled(false);
-        webView.setBackgroundColor(android.graphics.Color.parseColor("#08060d"));
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " TokPinApp/1.0.0");
-
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-
-        webView.addJavascriptInterface(new AndroidDownloader(this), "AndroidDownloader");
-
-        webView.loadUrl("file:///android_asset/index.html");
+        screen = new TokPinScreen(this, new AndroidDownloader(this));
+        setContentView(screen.root());
 
         downloadCompleteReceiver = new BroadcastReceiver() {
             @Override
@@ -354,7 +432,7 @@ public class MainActivity extends Activity {
                 if (!"file".equals(localUri.getScheme())) return;
                 String path = localUri.getPath();
                 if (path == null || !path.toLowerCase().endsWith(".mp4")) return;
-                remuxToFaststart(path);
+                final long fid = downloadId; new Thread(new Runnable() { public void run() { fastStart(fid); } }).start();
             } finally {
                 cursor.close();
             }
@@ -402,8 +480,9 @@ public class MainActivity extends Activity {
                     }
                     muxer.stop();
                     success = true;
-                } catch (Exception e) {
+                } catch (final Exception e) {
                     success = false;
+                    runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, "Remux: " + e, Toast.LENGTH_LONG).show(); } });
                 } finally {
                     if (muxer != null) {
                         try { muxer.release(); } catch (Exception ignored) {}
@@ -436,6 +515,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (screen != null && screen.onBack()) return;
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
